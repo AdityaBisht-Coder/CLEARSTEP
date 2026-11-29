@@ -1,4 +1,4 @@
-import { FileText, Globe, LayoutDashboard, ListChecks, ShieldCheck, Sparkles, Settings, FileOutput, X, ClipboardCheck } from "lucide-react";
+import { FileText, Globe, LayoutDashboard, ListChecks, ShieldCheck, Sparkles, Settings, FileOutput, X, ClipboardCheck, History } from "lucide-react";
 import type { Page } from "../../types";
 
 const items = [
@@ -8,6 +8,7 @@ const items = [
   { name: "Prepared Documents" as Page, icon: FileOutput },
   { name: "Execution Workspace" as Page, icon: Globe },
   { name: "Demo Portal" as Page, icon: ClipboardCheck },
+  { name: "Activity Log" as Page, icon: History },
   { name: "Verification Centre" as Page, icon: ShieldCheck },
 ];
 
