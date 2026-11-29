@@ -47,11 +47,40 @@ export default function App() {
 
   function recordTransfer(entry: TransferLogEntry) {
     setTransferLog((current) => {
-      const existing = current.some((item) => item.id === entry.id);
-      const next = existing
-        ? current.map((item) => item.id === entry.id ? { ...item, ...entry } : item)
-        : [entry, ...current];
-      return next.slice(0, 100);
+      // Prefer the request ID. If an older tab/version generated a different ID
+      // for the response, safely match one unambiguous pending attempt instead.
+      const exactIndex = current.findIndex((item) => item.id === entry.id);
+      let matchIndex = exactIndex;
+
+      if (matchIndex < 0 && entry.status !== "pending") {
+        const responseTime = new Date(entry.startedAt).getTime();
+        const candidates = current
+          .map((item, index) => ({ item, index }))
+          .filter(({ item }) => {
+            const itemTime = new Date(item.startedAt).getTime();
+            const sameMetadata =
+              item.status === "pending" &&
+              item.documentName === entry.documentName &&
+              item.destination === entry.destination &&
+              item.fragmentCount === entry.fragmentCount &&
+              item.categories.join("|") === entry.categories.join("|");
+            return sameMetadata &&
+              Number.isFinite(responseTime) &&
+              Number.isFinite(itemTime) &&
+              Math.abs(responseTime - itemTime) <= 120_000;
+          });
+
+        // Never merge ambiguous attempts; only reconcile a single clear match.
+        if (candidates.length === 1) matchIndex = candidates[0].index;
+      }
+
+      if (matchIndex >= 0) {
+        return current.map((item, index) =>
+          index === matchIndex ? { ...item, ...entry, id: item.id } : item
+        ).slice(0, 100);
+      }
+
+      return [entry, ...current].slice(0, 100);
     });
   }
 
