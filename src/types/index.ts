@@ -1,6 +1,22 @@
-export type Page = "Dashboard" | "Documents" | "Action Planner" | "Prepared Documents" | "Execution Workspace" | "Verification Centre" | "Demo Portal";
+export type Page = "Dashboard" | "Documents" | "Action Planner" | "Prepared Documents" | "Execution Workspace" | "Demo Portal" | "Activity Log" | "Verification Centre";
 
 export type EvidenceReviewStatus = "confirmed" | "rejected";
+
+export type TransferStatus = "pending" | "accepted" | "declined" | "failed" | "timed_out";
+
+export type TransferLogEntry = {
+  id: string;
+  documentName: string;
+  destination: string;
+  fragmentCount: number;
+  categories: string[];
+  startedAt: string;
+  completedAt?: string;
+  status: TransferStatus;
+  saved?: number;
+  duplicates?: number;
+  reason?: string;
+};
 
 export type Evidence = {
   id: string;
