@@ -80,7 +80,10 @@ export default function DemoPortal({ document }: { document: DocumentResult | nu
     };
 
     const onMessage = (event: MessageEvent) => {
-      if (event.origin !== "https://lumiworks.org" || event.source !== popup) return;
+      // Validate the trusted Lumi origin and unpredictable request ID below.
+      // Do not require event.source === popup: named-window reuse can produce a
+      // different WindowProxy reference even when the trusted reply is valid.
+      if (event.origin !== "https://lumiworks.org") return;
 
       if (event.data?.type === "CLEARSTEP_LUMI_READY" && !sent) {
         sent = true;
