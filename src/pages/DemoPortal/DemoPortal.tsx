@@ -69,17 +69,19 @@ export default function DemoPortal({ document }: { document: DocumentResult | nu
 
     const requestId = crypto.randomUUID();
     let sent = false;
-    setTransferStatus("Waiting for Lumi Memory to connect…");
+    setTransferStatus("Request sent to Lumi. Waiting for the user to review and respond…");
 
     const cleanup = () => {
       window.removeEventListener("message", onMessage);
       window.clearTimeout(timeout);
     };
+
     const onMessage = (event: MessageEvent) => {
       if (event.origin !== "https://lumiworks.org" || event.source !== popup) return;
+
       if (event.data?.type === "CLEARSTEP_LUMI_READY" && !sent) {
         sent = true;
-        setTransferStatus("Lumi connected. Sending approved memories…");
+        setTransferStatus("Lumi connected. Sending the selected memories for approval…");
         popup.postMessage({
           type: "CLEARSTEP_IMPORT_MEMORIES",
           protocol: 1,
@@ -91,20 +93,27 @@ export default function DemoPortal({ document }: { document: DocumentResult | nu
             sourcePage: item.sourcePage,
           })),
         }, "https://lumiworks.org");
-      } else if (event.data?.type === "CLEARSTEP_IMPORT_RESULT" && event.data.requestId === requestId) {
+        return;
+      }
+
+      if (event.data?.type === "CLEARSTEP_IMPORT_RESULT" && event.data.requestId === requestId) {
         cleanup();
-        if (event.data.ok) {
-          setTransferStatus("Success: Lumi saved " + event.data.saved + " memories; " + event.data.duplicates + " duplicates skipped.");
+        if (event.data.declined) {
+          const reason = typeof event.data.reason === "string" ? event.data.reason : "No reason provided.";
+          setTransferStatus("Transfer declined by Lumi. Reason: " + reason);
+        } else if (event.data.ok) {
+          setTransferStatus("Transfer accepted. Lumi saved " + event.data.saved + " memories; " + event.data.duplicates + " duplicates skipped.");
         } else {
-          setTransferStatus("Lumi could not import the memories: " + (event.data.error || "Unknown error"));
+          setTransferStatus("Lumi could not complete the transfer: " + (event.data.error || "Unknown error"));
         }
       }
     };
+
     window.addEventListener("message", onMessage);
     const timeout = window.setTimeout(() => {
       cleanup();
-      setTransferStatus("Connection timed out. Keep the Lumi Memory tab open, then try again.");
-    }, 20000);
+      setTransferStatus("No response received from Lumi. Keep the Lumi Memory tab open and try again.");
+    }, 120000);
   }
 
 
@@ -133,7 +142,7 @@ export default function DemoPortal({ document }: { document: DocumentResult | nu
           <button className="primary-button" onClick={transferMemoriesToLumi} disabled={!selectedMemoryIds.length}>Approve & transfer to Lumi</button>
         </div>
       </>}
-      {transferStatus && <div className="lumi-transfer-status" role="status">{transferStatus}</div>}
+      {transferStatus && <div className={"lumi-transfer-status" + (transferStatus.startsWith("Transfer declined") ? " is-declined" : transferStatus.startsWith("Transfer accepted") ? " is-accepted" : "")} role="status">{transferStatus}</div>}
       <p className="lumi-transfer-note"><ShieldCheck size={15}/> CLEARSTEP sends only the fragments you select. Lumi stores them in its existing local memory database; duplicate entries are skipped.</p>
     </section>
     <div className="demo-layout">
