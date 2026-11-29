@@ -61,3 +61,6 @@
 .lumi-transfer-note{display:flex;align-items:flex-start;gap:7px;margin:13px 0 0}
 .lumi-transfer-note svg{flex-shrink:0;color:#66825a}
 @media(max-width:560px){.lumi-transfer-card{padding:15px}.lumi-transfer-footer{align-items:stretch;flex-direction:column}.lumi-transfer-footer button{width:100%}}
+
+.lumi-transfer-status.is-declined{background:#f8e9e6;color:#9b4438;border:1px solid #e9c5bd}
+.lumi-transfer-status.is-accepted{background:#edf2e9;color:#536d4d;border:1px solid #d4dfcc}
