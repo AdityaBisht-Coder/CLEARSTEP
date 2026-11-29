@@ -70,6 +70,7 @@ export default function DemoPortal({ document }: { document: DocumentResult | nu
 
     const requestId = crypto.randomUUID();
     let sent = false;
+    let timeout: number;
     setTransferStatus("Request sent to Lumi. Waiting for the user to review and respond…");
 
     const cleanup = () => {
@@ -114,7 +115,7 @@ export default function DemoPortal({ document }: { document: DocumentResult | nu
     };
 
     window.addEventListener("message", onMessage);
-    const timeout = window.setTimeout(() => {
+    timeout = window.setTimeout(() => {
       cleanup();
       setTransferStatus("No response received from Lumi. Keep the Lumi Memory tab open and try again.");
     }, 120000);
