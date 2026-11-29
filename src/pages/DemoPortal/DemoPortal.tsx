@@ -39,6 +39,7 @@ export default function DemoPortal({ document }: { document: DocumentResult | nu
   const memoryFragments = useMemo(() => extractMemoryFragments(document), [document]);
   const [selectedMemoryIds, setSelectedMemoryIds] = useState<string[]>([]);
   const [transferStatus, setTransferStatus] = useState("");
+  const [transferNotice, setTransferNotice] = useState("");
   useEffect(() => {
     setSelectedMemoryIds(memoryFragments.map((item) => item.id));
     setTransferStatus("");
@@ -101,8 +102,11 @@ export default function DemoPortal({ document }: { document: DocumentResult | nu
         if (event.data.declined) {
           const reason = typeof event.data.reason === "string" ? event.data.reason : "No reason provided.";
           setTransferStatus("Transfer declined by Lumi. Reason: " + reason);
+          setTransferNotice(reason);
         } else if (event.data.ok) {
+          const acceptedMessage = "Lumi accepted the transfer and saved " + event.data.saved + " memories; " + event.data.duplicates + " duplicates skipped.";
           setTransferStatus("Transfer accepted. Lumi saved " + event.data.saved + " memories; " + event.data.duplicates + " duplicates skipped.");
+          setTransferNotice(acceptedMessage);
         } else {
           setTransferStatus("Lumi could not complete the transfer: " + (event.data.error || "Unknown error"));
         }
@@ -118,6 +122,11 @@ export default function DemoPortal({ document }: { document: DocumentResult | nu
 
 
   return <div className="page-content secondary-page demo-portal-page">
+    {transferNotice && <div className="lumi-transfer-toast" role="alert">
+      <div className="lumi-transfer-toast-icon">{transferStatus.startsWith("Transfer declined") ? "!" : "✓"}</div>
+      <div><strong>{transferStatus.startsWith("Transfer declined") ? "Memory transfer declined" : "Lumi transfer update"}</strong><p>{transferStatus.startsWith("Transfer declined") ? "Lumi declined this request. Reason: " + transferNotice : transferNotice}</p></div>
+      <button type="button" onClick={() => setTransferNotice("")} aria-label="Dismiss notification">×</button>
+    </div>
     <div className="eyebrow"><ClipboardCheck size={14} /> CONTROLLED AUTOMATION DEMONSTRATION</div>
     <div className="document-heading"><div><h1>Scholarship application portal</h1><p className="subtitle">A fictional portal used to demonstrate evidence-linked form preparation.</p></div><span className="demo-mode-pill">SIMULATION</span></div>
     <div className="demo-safety"><ShieldCheck size={19}/><div><strong>Safe demo environment</strong><p>This is not a real scholarship website. No information is transmitted or stored on a server. The final action only creates a local simulation receipt.</p></div></div>
