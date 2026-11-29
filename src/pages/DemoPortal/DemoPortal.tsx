@@ -62,6 +62,7 @@ export default function DemoPortal({ document }: { document: DocumentResult | nu
   function prepareForm() { setForm(extracted); setFilled(true); setSubmitted(false); }
   function resetForm() { setForm(EMPTY); setFilled(false); setSubmitted(false); }
   function transferMemoriesToLumi() {
+    setTransferNotice("");
     const approved = memoryFragments.filter((item) => selectedMemoryIds.includes(item.id));
     if (!approved.length) { setTransferStatus("Select at least one memory fragment first."); return; }
 
