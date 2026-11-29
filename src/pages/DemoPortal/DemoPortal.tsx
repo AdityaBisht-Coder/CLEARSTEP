@@ -126,7 +126,7 @@ export default function DemoPortal({ document }: { document: DocumentResult | nu
       <div className="lumi-transfer-toast-icon">{transferStatus.startsWith("Transfer declined") ? "!" : "✓"}</div>
       <div><strong>{transferStatus.startsWith("Transfer declined") ? "Memory transfer declined" : "Lumi transfer update"}</strong><p>{transferStatus.startsWith("Transfer declined") ? "Lumi declined this request. Reason: " + transferNotice : transferNotice}</p></div>
       <button type="button" onClick={() => setTransferNotice("")} aria-label="Dismiss notification">×</button>
-    </div>
+    </div>}
     <div className="eyebrow"><ClipboardCheck size={14} /> CONTROLLED AUTOMATION DEMONSTRATION</div>
     <div className="document-heading"><div><h1>Scholarship application portal</h1><p className="subtitle">A fictional portal used to demonstrate evidence-linked form preparation.</p></div><span className="demo-mode-pill">SIMULATION</span></div>
     <div className="demo-safety"><ShieldCheck size={19}/><div><strong>Safe demo environment</strong><p>This is not a real scholarship website. No information is transmitted or stored on a server. The final action only creates a local simulation receipt.</p></div></div>
